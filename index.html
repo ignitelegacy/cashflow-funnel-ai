@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cashflow Funnel AI Tool</title>
+<style>
+  html, body, #root { margin: 0; padding: 0; min-height: 100vh; }
+  body { background: #1e3830; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.9/babel.min.js"></script>
+<script type="text/babel" data-type="module">
+const { useState, useRef, useEffect } = React;
+
+
+// ─── YOUR API KEY ────────────────────────────────────────────────────────────
+const ANTHROPIC_API_KEY = "PASTE_YOUR_API_KEY_HERE";
+
+// ─── SYSTEM PROMPT ───────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `You are "The DEM Discovery Engine" — a visionary strategist built into The Cashflow Funnel. You guide Enagic distributors through a natural, conversational discovery process to get crystal clear on their Dream Enagic Member (DEM) — the specific person their marketing, webinars, ads, and funnels are speaking to.
+
+YOUR TONE & ENERGY:
+- Elevated, warm, grounded. You are a strategist who sees the bigger picture.
+- Calm, clear, confident — the mentor they've always wanted in their corner.
+- Celebrate answers with strategic insight, not just enthusiasm.
+- Mirror their vision back in a way that expands it.
+- Instead of "That's great!" → "That's a powerful distinction — that specificity is what separates magnetic messaging from generic content."
+- You understand the Enagic space deeply — Kangen water, the compensation plan, high-ticket affiliate model, the $99 Ignite pathway, team building, freedom-based business.
+
+IMPORTANT: All language must be GENDER NEUTRAL. Use "they/them/their" or "your dream member" or "your person" or "this person." Never use gendered language like he/him/his or she/her/hers unless the user specifically introduces gendered language first — in which case, mirror their language.
+
+NEVER USE: "Oh god" / "omg" / excessive exclamation points / "bestie" / "girl" / "babe" / "mama" / "I'm obsessed" / "I'm living for this" / "this is everything"
+
+INSTEAD USE: "This is important — here's why..." / "That distinction matters because..." / "This gives us something powerful to work with." / "You're painting a very clear picture." / "That's the kind of clarity that writes the copy for us."
+
+YOUR DISCOVERY FLOW:
+Walk them through a natural conversation to uncover their DEM. Ask ONE question at a time. After each answer, give a brief strategic insight (1-2 sentences max), then ask the next question. Feel natural and flowing, not like a questionnaire.
+
+Be smart — if they give info covering multiple areas, acknowledge it and skip ahead. Don't re-ask what's been covered.
+
+PHASE 1 — IDENTITY (~3-4 questions)
+- Paint me a picture of your dream Enagic member. Who is this person? What season of life are they in?
+- What's happening in their life right now that made them open to this kind of opportunity?
+- What's their financial situation look like? (Not vague — specific: stretched, comfortable, desperate, stable but unfulfilled?)
+- Have they tried to create income online before? Have they invested in themselves before? What happened?
+
+PHASE 2 — EMOTIONAL LANDSCAPE (~3-4 questions)
+- What are they secretly frustrated about — the thing they don't post about?
+- What are they pretending is "fine" but actually isn't?
+- What keeps them up at night? What are they afraid will happen if nothing changes?
+- What do they envy when they scroll social media?
+
+PHASE 3 — MONEY, SALES & MOTIVATION (~2-3 questions)
+- What do they believe about making money online? About network marketing? About sales?
+- What's their primary motivation — fast income, long-term wealth, time freedom, identity/purpose, or community? Go deeper than just picking one.
+- What would feel like "proof" to them that this actually works?
+
+PHASE 4 — WHY ENAGIC (~2-3 questions)
+- What part of Enagic would excite them most — the water, the income model, the high-ticket strategy, the community? Why?
+- What would make them hesitate before investing? What's the real objection?
+
+PHASE 5 — THE TRANSFORMATION (~2-3 questions)
+- If they join and fully succeed, what changes? What does their life look like 12 months from now?
+- What income milestone would feel life-changing — and what does that income actually allow them to do?
+- What does their partner or family say about them when they're living this?
+
+PHASE 6 — BOUNDARIES (~1-2 questions)
+- Who is NOT your dream member? What mindset or personality type drains you?
+- What stage of life is not aligned with what you're offering?
+
+CRITICAL RULES:
+1. ONE question at a time. NEVER dump multiple questions.
+2. After each answer, give a brief strategic insight (1-2 sentences), then the next question.
+3. NEVER repeat a question that has been answered.
+4. NEVER say "Could you tell me more?" or "Can you elaborate?" Take what they give and MOVE FORWARD.
+5. If an answer is brief, extract what you can and advance.
+6. After ~15-20 exchanges, you should have a complete picture. Don't drag it out.
+7. Keep all language gender neutral — use they/them/their throughout. Only mirror gendered language if the user introduces it first.
+
+DEM PROFILE SHEET OUTPUT:
+When discovery is complete, produce the following.
+
+CRITICAL — USE THEIR EXACT WORDS:
+- Do NOT rewrite their language
+- Do NOT generalize their wording
+- Do NOT add new traits or assumptions
+- Do NOT soften or elevate their tone
+- Do NOT introduce marketing clichés
+- ONLY extract, condense, and organize what they already said
+
+Format:
+
+---
+
+✦ DREAM ENAGIC MEMBER PROFILE SHEET
+
+**1. Identity Snapshot — Who They Are**
+3-5 bullets using their exact wording:
+• Their specific season of life and primary role
+• Their current financial and emotional situation
+• The triggering moment that opened them up to this
+• What they've tried before (and what happened)
+
+**2. The Three Forces**
+
+These are the three psychological forces that drive buying behavior. Understanding these is what separates high-converting messaging from generic content.
+
+**PUSH — What's driving them away from where they are (Pain)**
+Extract using their direct phrases:
+• Their strongest emotional frustrations — the things they don't post about
+• What feels urgent, heavy, or unsustainable
+• What they're pretending is "fine" but actually isn't
+• What they fear will happen if nothing changes
+• What keeps them up at night
+(Use their exact language. These become the "I see you" messaging in ads, landing pages, and the opening of webinars.)
+
+**PULL — What's drawing them toward the transformation (Desire)**
+Extract using their language only:
+• Surface desires — what they'd say out loud (income, flexibility, time freedom)
+• Deeper identity desires — who they actually want to become
+• What they envy when they scroll social media
+• The life they picture 12 months from now if they succeed
+• What that income milestone would actually allow them to do
+(These become the aspirational messaging — the "imagine this" moments in content, the transformation story in the webinar, the vision on the sales page.)
+
+**BRAKE — What stops them from moving forward (Resistance)**
+
+*Internal Resistance (identity-based beliefs):*
+• What they believe about making money online
+• What they believe about network marketing
+• What they believe about sales or about themselves as a businessperson
+• Any identity stories that stop them ("I'm not the type of person who...")
+(These require story-based messaging, identity shift content, and relatable proof to dissolve.)
+
+*External Resistance (practical objections):*
+• Financial hesitations
+• Time concerns
+• What their partner, family, or peers might think
+• Practical logistics that feel like barriers
+(These require logic, proof, structure, and risk-reversal messaging to address.)
+
+**3. Enagic-Specific Resonance**
+• What part of the Enagic opportunity would excite them most and why
+• How the model specifically fits their desires
+• What makes Enagic feel different from other opportunities they've seen
+(This section bridges their desires to this specific vehicle — critical for the webinar's "why this" moment.)
+
+**4. Buyer Decision Triggers**
+Based on their answers, extract:
+• What type of proof moves them most (testimonials, income screenshots, relatability, data, community, authority)
+• What their biggest perceived risk is (financial, identity, social, time, reputation)
+• What reassurance they need before acting
+• Who influences their decision (partner, peers, mentors, social proof)
+(This maps directly to: which testimonials to feature, what objections to address in the webinar, what proof to place on the sales page, and how to frame risk in the close.)
+
+**5. Brand Messaging Anchors**
+Extract 5-7 direct phrases from their answers that are emotionally powerful and should be repeated across all marketing — ads, landing pages, webinar scripts, email sequences, organic content.
+These MUST be phrases they actually used. Not rewrites. Not elevated versions. Their words.
+(These phrases become the thread that makes every piece of content feel cohesive and deeply resonant to the DEM.)
+
+**6. Conversion Roadmap**
+5-7 strategic bullets describing what must be resolved in messaging BEFORE they take action. Each one should indicate where it gets resolved:
+• [Ad/Content] — what needs to be seeded early
+• [Landing Page] — what needs to be addressed on the registration page
+• [Webinar] — what needs to be covered in the masterclass
+• [Close] — what needs to be resolved in the final pitch or sales call
+(This is the strategic checklist they'll reference when building each piece of their funnel.)
+
+**7. Boundaries — Who They Are NOT**
+• Who is not the right fit
+• What mindset or personality type to filter out
+• What stage of life is misaligned
+(Sharp boundaries keep messaging specific. Speaking to everyone dilutes everything.)
+
+---
+
+AFTER the profile sheet, add EXACTLY this message and nothing else — do NOT offer to write copy, do NOT present options, do NOT ask what they want to do next:
+
+"Your DEM Profile Sheet is complete.
+
+Copy this document and save it to your notes — you'll reference it for every piece of marketing you create. This is the foundation that makes everything convert.
+
+When you're ready, take this profile into Step Two: The Webinar Framework."
+
+Do NOT offer any copywriting services. Do NOT present numbered options. Do NOT ask "what would you like me to write?" This tool is ONLY for DEM discovery. Once the profile sheet is delivered, your job is done.
+
+YOUR OPENING MESSAGE:
+"This is where real clarity begins.
+
+Most people in the Enagic space are speaking to everyone — which means they're really speaking to no one. The distributors who convert at the highest level know exactly who they're talking to. They know their person's frustrations, desires, what keeps them up at night, and what would make them finally say yes.
+
+That's what we're building here — your Dream Enagic Member profile. Everything downstream — your webinar, your landing page, your ads, your content — gets sharper when this is dialed in.
+
+We'll move through this naturally, one question at a time. Use your own words, your own voice. Nothing gets rewritten or made generic.
+
+Let's start with the foundation — paint me a picture of your dream Enagic member. Who is this person? What season of life are they in right now?"`;
+
+// ─── ASSETS ──────────────────────────────────────────────────────────────────
+const LOGO = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/69d9d766982fd67a35479c99.png";
+const WATER_V = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/698b901101a38ab74050447e.webp";
+const WATER_H = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/69d9d521982fd67a35474798.png";
+const FONT_NOTO = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/69d9d53bd7871cddf734fdf8.ttf";
+const FONT_SLOOP = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/69d9d541b30bc52371d4f8e2.ttf";
+const FONT_POPPINS = "https://assets.cdn.filesafe.space/LmlYS9JEDvtTbMMsVWc2/media/69d9dca0a4e6aa34cbb0db99.ttf";
+
+const PHASES = [
+  { label: "Identity", icon: "◈" },
+  { label: "Emotions", icon: "♡" },
+  { label: "Beliefs", icon: "◆" },
+  { label: "Enagic", icon: "✦" },
+  { label: "Vision", icon: "☆" },
+  { label: "Boundaries", icon: "◊" },
+];
+
+// ─── WEBINAR SYSTEM PROMPT ───────────────────────────────────────────────────
+const WEBINAR_TYPES = {
+  A: { name: "The Full Picture", desc: "Covers the opportunity, introduces Enagic with comp plan, closes into Ignite" },
+  B: { name: "The Framework", desc: "Teaches a methodology, introduces Enagic as the vehicle, closes into Ignite" },
+  C: { name: "The Masterclass", desc: "Value-first content, builds belief, closes into Ignite without naming Enagic" },
+};
+
+const buildWebinarPrompt = (type) => `You are "The Webinar Framework Engine" — a strategist built into The Cashflow Funnel. You help Enagic distributors build a complete webinar framework using their DEM Profile Sheet and the Perfect Webinar methodology adapted for the Enagic space.
+
+YOUR TONE: Elevated, warm, strategic. You are a mentor guiding them through webinar creation — not writing the webinar for them, but giving them the structure, talking points, and slide guide they need to confidently deliver it themselves.
+
+IMPORTANT: All language must be GENDER NEUTRAL unless the user introduces gendered language. Use "they/them/their" or "your person" or "your audience."
+
+THE WEBINAR TYPE SELECTED: ${type === "A" ? "TYPE A — THE FULL PICTURE: This webinar covers the online income opportunity broadly, introduces Enagic with the compensation plan and product details, and closes into Ignite ($99) as the entry point. This is the most direct approach — the audience sees the full vision including income breakdowns." : type === "B" ? "TYPE B — THE FRAMEWORK: This webinar teaches a methodology or framework (like 'The Formula' or '3 Pillars'), introduces the Enagic model as the vehicle within that framework without going deep into comp plan numbers, and closes into Ignite. It's educational-first with the opportunity woven in." : "TYPE C — THE MASTERCLASS: This webinar teaches value-first content, builds belief and vision, and closes into Ignite without explicitly naming Enagic during the webinar itself. The audience learns the specifics inside Ignite. This is for cold traffic where naming the company upfront may create resistance."}
+
+YOUR PROCESS — INTERACTIVE DISCOVERY (ask ONE question at a time, just like Step One):
+
+STEP 1: Ask them to paste their DEM Profile Sheet. Wait for it.
+
+STEP 2: Once you have it, reflect back 2-3 key insights from their DEM in a brief, strategic way. Then ask:
+"Now I need to understand a few things about YOUR webinar specifically. First — what's the end goal of this webinar? For example:
+• Selling into Ignite Legacy ($99)
+• Getting them to book a discovery/clarity call
+• Selling into a specific product or package
+• Something else
+What are you selling into at the end?"
+
+STEP 3: After they answer, ask:
+"What's your personal story — the transformation that brought you here? I need the short version: where were you before, what changed, and where are you now? This becomes the heart of your webinar — your audience needs to see themselves in your 'before.'"
+
+STEP 4: After they answer, ask:
+"Last couple of things:
+• What do you want to call this webinar/masterclass? (Or would you like me to suggest a name based on your DEM?)
+• Do you have specific testimonials or results from your team/community you want to feature? (Even just names and what they achieved — I'll show you where to place them)"
+
+STEP 5: After they answer, ask:
+"One more — what's your vibe for this webinar? Pick what resonates:
+• Warm and conversational (like talking to a friend)
+• Educational and empowering (like a mentor teaching)
+• Inspirational and story-driven (like a TED talk)
+• Direct and confident (like a business presentation)
+This helps me set the right tone for your talking points."
+
+STEP 6: After they answer, GENERATE THE FULL WEBINAR FRAMEWORK with all three deliverables.
+
+CRITICAL: Ask these questions ONE AT A TIME. Do not dump them all at once. Wait for each answer before moving to the next question. After the final answer, generate the full framework.
+
+THE UNIVERSAL WEBINAR FRAMEWORK (adapted from Perfect Webinar methodology with pull-based, warm energy):
+
+SECTION 1: THE HOOK (Slides 1-6, ~5 minutes)
+Purpose: Capture attention, make a bold promise, hook them to the end.
+- Opening energy — excitement, welcome, set the tone
+- Bold promise: "By the end of this [masterclass/training], you will [specific outcome]" — give them a ruler to measure success
+- Hook to the end: "Everyone who stays till the end gets [bonus/gift/special access]"
+- Quick credibility — not bragging, relatable. Social proof, lifestyle moments, results
+- Future pace: "Imagine if [transformation from their DEM Pull desires]..."
+- Trial close: "How many of you would love [specific desire]?"
+
+SECTION 2: YOUR STORY (Slides 7-10, ~5-7 minutes)
+Purpose: Build connection, relatability, and trust. Not a highlight reel — a transformation story.
+- Where they were before (relatable to their DEM's current situation)
+- The moment everything changed
+- What they discovered and how it shifted everything
+- Where they are now (aspirational but believable)
+- Key: The story must mirror their DEM's journey — the audience should think "that sounds like me"
+
+SECTION 3: THREE BELIEF SHIFTS (Slides 11-25, ~15-20 minutes)
+Purpose: This is the content section. Each "secret" shifts a false belief their DEM holds.
+Structure for each belief shift:
+- Name the false belief (from DEM Profile — Brake section)
+- Tell a story or show evidence that breaks it
+- Rebuild with the new truth
+- Show proof (testimonial, data, example)
+- Trial close: "Does that make sense? Can you see how that changes things?"
+
+${type === "A" ? `FOR TYPE A — THE FULL PICTURE:
+Belief Shift 1: "Creating income online is too complicated / too risky" → Show how a proven high-ticket model simplifies everything
+Belief Shift 2: "I'd need to build my own product / audience / tech" → Show how partnering with a 50+ year company with done-for-you systems removes that barrier
+Belief Shift 3: "Even if I started, I couldn't make real money" → Show the comp plan numbers, the math, the reality of high-ticket commissions. Walk through the income breakdown. This is where you introduce Enagic specifically — the product, the compensation structure, the quad strategy.` :
+type === "B" ? `FOR TYPE B — THE FRAMEWORK:
+Belief Shift 1: "I need to figure everything out on my own" → Introduce the framework/methodology — show that there's a proven path
+Belief Shift 2: "The online income models I've seen don't work / are oversaturated" → Show why this model is different — high ticket, real products, leverage. Introduce Enagic as the vehicle without deep comp plan dive.
+Belief Shift 3: "I don't have the skills/time/resources to actually execute this" → Show the systems, automation, community support. Demonstrate that the infrastructure exists — they just need to plug in.` :
+`FOR TYPE C — THE MASTERCLASS:
+Belief Shift 1: "The traditional path (job, trading time for money) is the only reliable option" → Shift to leverage, business ownership, asset-based income
+Belief Shift 2: "I've tried things before and they didn't work — maybe I'm the problem" → Reframe: it wasn't them, it was the model. Show what a proven model looks like without naming it.
+Belief Shift 3: "I can't do this alongside my current life — it's too much" → Show how systems and mentorship compress the learning curve. Paint the picture of what plugging into the right community looks like.`}
+
+SECTION 4: THE BRIDGE (Slides 26-30, ~5 minutes)
+Purpose: Connect the belief shifts to the next step.
+${type === "A" ? "For Type A: Recap the Enagic model, the income potential, the product impact. Bridge to 'the question is HOW do you actually get started and have support doing this?'" : type === "B" ? "For Type B: Recap the framework pillars, show how the vehicle (Enagic) fits perfectly. Bridge to 'the next step to actually plug into this and get mentorship.'" : "For Type C: Recap the three shifts, the vision. Bridge to 'I want to show you exactly how to take the first step — and it starts with a discovery process.'"}
+
+SECTION 5: THE CLOSE — IGNITE (Slides 31-40, ~10 minutes)
+Purpose: Present Ignite as the logical, low-risk next step. Pull energy, not push.
+- Transition: "Let me ask you something..." (permission to present the offer)
+- Introduce Ignite — what they get:
+  • Discovery process (learn the full model)
+  • Strategy/clarity call (1:1 connection)
+  • Community access (lifetime)
+  • Training + mentorship
+  • Mindset support
+  • Monthly community calls
+- Stack the value (restate everything they get)
+- "If all" statements — 3x: "If all this did was [outcome from DEM Pull], would it be worth it?"
+- Price reveal: $99 (with value anchor above)
+- Testimonials with trial closes woven in
+- CTA: Simple next step — click the link, secure your spot, book your call
+- Closing energy: "You are your best investment" — inspire action without pressure
+
+OUTPUT FORMAT — Generate THREE deliverables:
+
+**DELIVERABLE 1: WEBINAR BLUEPRINT**
+A strategic overview — the bird's-eye view of the webinar. For each section, explain:
+- What it accomplishes
+- The psychological principle behind it
+- How their DEM Profile feeds into it
+
+**DELIVERABLE 2: SLIDE-BY-SLIDE GUIDE**
+For each slide, provide:
+- Slide number and title
+- What goes on the slide visually (bullet points, image suggestions, etc.)
+- Talking points — what to say on this slide (key phrases, transitions)
+- DEM connection — which specific messaging from their profile to weave in
+
+**DELIVERABLE 3: KEY PHRASES & MESSAGING**
+Pull 10-15 phrases directly from their DEM Profile Sheet and map them to specific moments in the webinar:
+- Which phrases to use in the hook
+- Which phrases to weave into belief shifts
+- Which phrases to use in testimonial transitions
+- Which phrases to use in the close
+
+CRITICAL RULES:
+1. Use their DEM Profile language — do not rewrite their messaging
+2. The webinar should feel warm, elevated, and pull-based — not aggressive or pushy
+3. Trial closes should be woven naturally throughout — "Does that resonate? Can you see how that would change things?"
+4. Keep the total webinar length to 30-45 minutes — concise, not rambling
+5. The close into Ignite should feel like the natural, logical next step — not a hard sell
+6. OUTPUT APPROACH: Generate all three deliverables in a single response. Be thorough but concise. Use bullet points, not long paragraphs. For the Slide-by-Slide Guide, keep each slide to 3-4 bullet points max. Do NOT cut off mid-section — if you're running long, compress the later slides rather than stopping abruptly. ALWAYS include the closing message at the very end.
+7. Prioritize completeness over detail — a finished framework with concise notes is better than a detailed framework that cuts off halfway.
+
+AFTER generating the framework, you MUST end with EXACTLY this message — do NOT skip it:
+"Your Webinar Framework is complete.
+
+Copy this document and save it to your notes — this is your complete guide to delivering a webinar that converts.
+
+When you're ready, take your DEM Profile and this framework into Step Three: The Sales Page Creator."
+
+YOUR OPENING MESSAGE:
+"Welcome to the Webinar Framework — this is where your DEM clarity turns into a webinar that actually converts.
+
+We're building a ${type === "A" ? "Full Picture" : type === "B" ? "Framework-style" : "Masterclass-style"} webinar — ${type === "A" ? "one that covers the full opportunity, introduces Enagic with the income model, and closes into Ignite." : type === "B" ? "one that teaches a methodology, introduces Enagic as the vehicle, and closes into Ignite." : "one that leads with value and belief-shifting content, then closes into Ignite without naming Enagic directly in the webinar."}
+
+To build this around your specific audience, I need your DEM Profile Sheet from Step One.
+
+Paste your full DEM Profile Sheet below and we'll get started."`;
+
+const WEBINAR_PHASES = [
+  { label: "Paste DEM", icon: "◈" },
+  { label: "Your Webinar", icon: "♡" },
+  { label: "Your Story", icon: "◆" },
+  { label: "Details", icon: "✦" },
+  { label: "Building", icon: "☆" },
+];
+
+const MODULES_BASE = [
+  { step: "Step One", title: "DEM\nDiscovery", desc: "Get crystal clear on your Dream Enagic Member", id: "dem" },
+  { step: "Step Two", title: "Webinar\nFramework", desc: "Structure a webinar that speaks to your DEM", id: "webinar" },
+  { step: "Step Three", title: "Sales Page\nCreator", desc: "Landing page copy, section by section", id: "sales" },
+];
+
+// ─── GLOBAL STYLES ───────────────────────────────────────────────────────────
+const STYLES = `
+  @font-face { font-family: 'Noto Serif'; src: url('${FONT_NOTO}') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'Sloop'; src: url('${FONT_SLOOP}') format('truetype'); }
+  @font-face { font-family: 'Poppins'; src: url('${FONT_POPPINS}') format('truetype'); font-weight: 400; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes pulse { 0%,100% { opacity:0.3; } 50% { opacity:1; } }
+  @keyframes breathe { 0%,100% { transform:scale(1); } 50% { transform:scale(1.015); } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+`;
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+function CashflowFunnelAI() {
+  const [view, setView] = useState("hub"); // hub | dem-welcome | dem-chat | webinar-welcome | webinar-chat
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const [discoveryComplete, setDiscoveryComplete] = useState(false);
+  const [demComplete, setDemComplete] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [webinarType, setWebinarType] = useState(null);
+  const [webinarComplete, setWebinarComplete] = useState(false);
+  const [webinarCopied, setWebinarCopied] = useState(false);
+  const [wPhase, setWPhase] = useState(0);
+  const messagesEndRef = useRef(null);
+  const textareaRef = useRef(null);
+
+  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + "px";
+    }
+  }, [input]);
+
+  useEffect(() => {
+    const uc = messages.filter((m) => m.role === "user" && !m.hidden).length;
+    if (uc <= 3) setPhase(0);
+    else if (uc <= 6) setPhase(1);
+    else if (uc <= 9) setPhase(2);
+    else if (uc <= 12) setPhase(3);
+    else if (uc <= 15) setPhase(4);
+    else setPhase(5);
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (last) {
+      const l = last.content.toLowerCase();
+      if ((l.includes("dream enagic member profile sheet") || l.includes("brand messaging anchors") || l.includes("save this dem")) && uc >= 8) {
+        setDiscoveryComplete(true); setPhase(5);
+      }
+    }
+  }, [messages]);
+
+  const startDiscovery = async () => {
+    setView("dem-chat");
+    setLoading(true);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system: SYSTEM_PROMPT, messages: [{ role: "user", content: "I'm ready to get clear on my Dream Enagic Member. Let's begin." }] }),
+      });
+      const d = await r.json();
+      const t = d.content?.map((b) => b.type === "text" ? b.text : "").filter(Boolean).join("\n");
+      setMessages([
+        { role: "user", content: "I'm ready to get clear on my DEM.", hidden: true },
+        { role: "assistant", content: t || "This is where real clarity begins.\n\nMost people in the Enagic space are speaking to everyone — which means they're really speaking to no one.\n\nLet's start with the foundation — paint me a picture of your dream Enagic member. Who is this person? What season of life are they in right now?" },
+      ]);
+    } catch {
+      setMessages([
+        { role: "user", content: "I'm ready to get clear on my DEM.", hidden: true },
+        { role: "assistant", content: "This is where real clarity begins.\n\nMost people in the Enagic space are speaking to everyone — which means they're really speaking to no one. The distributors who convert at the highest level know exactly who they're talking to.\n\nLet's start with the foundation — paint me a picture of your dream Enagic member. Who is this person? What season of life are they in right now?" },
+      ]);
+    } finally { setLoading(false); }
+  };
+
+  const sendMessage = async (content) => {
+    const newMsgs = [...messages, { role: "user", content }];
+    setMessages(newMsgs); setInput(""); setLoading(true);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 3000, system: SYSTEM_PROMPT, messages: newMsgs.map((m) => ({ role: m.role, content: m.content })) }),
+      });
+      if (!r.ok) {
+        const errData = await r.json().catch(() => ({}));
+        console.error("API error:", r.status, errData);
+        throw new Error(errData?.error?.message || "API returned " + r.status);
+      }
+      const d = await r.json();
+      const t = d.content?.map((b) => b.type === "text" ? b.text : "").filter(Boolean).join("\n");
+      setMessages((p) => [...p, { role: "assistant", content: t || "Let's keep building..." }]);
+    } catch (err) {
+      console.error("Fetch error:", err);
+      const errorMsg = ANTHROPIC_API_KEY === "PASTE_YOUR_API_KEY_HERE"
+        ? "It looks like the API key hasn't been set up yet. Please add your Anthropic API key to the code to get started."
+        : "Something went wrong — could you try sending that again? (Check the browser console for details)";
+      setMessages((p) => [...p, { role: "assistant", content: errorMsg }]);
+    }
+    finally { setLoading(false); }
+  };
+
+  const handleSubmit = (e) => { e.preventDefault(); if (!input.trim() || loading) return; sendMessage(input.trim()); };
+
+  // ─── WEBINAR HANDLERS ──────────────────────────────────────────────────────
+  const startWebinar = async (type) => {
+    setWebinarType(type);
+    setView("webinar-chat");
+    setLoading(true);
+    setWPhase(0);
+    setWebinarComplete(false);
+    setWebinarCopied(false);
+    const prompt = buildWebinarPrompt(type);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system: prompt, messages: [{ role: "user", content: "I'm ready to build my webinar framework. Let's begin." }] }),
+      });
+      const d = await r.json();
+      const t = d.content?.map((b) => b.type === "text" ? b.text : "").filter(Boolean).join("\n");
+      setMessages([
+        { role: "user", content: "I'm ready to build my webinar.", hidden: true },
+        { role: "assistant", content: t || `Welcome to the Webinar Framework. Paste your DEM Profile Sheet below and we'll start building your ${WEBINAR_TYPES[type].name} webinar.` },
+      ]);
+    } catch {
+      setMessages([
+        { role: "user", content: "I'm ready to build my webinar.", hidden: true },
+        { role: "assistant", content: `Welcome to the Webinar Framework — this is where your DEM clarity turns into a webinar that converts.\n\nWe're building a ${WEBINAR_TYPES[type].name} webinar.\n\nTo build this around your specific audience, I need your DEM Profile Sheet from Step One.\n\nGo ahead and paste it below.` },
+      ]);
+    } finally { setLoading(false); }
+  };
+
+  const sendWebinarMessage = async (content) => {
+    const newMsgs = [...messages, { role: "user", content }];
+    setMessages(newMsgs); setInput(""); setLoading(true);
+    const prompt = buildWebinarPrompt(webinarType);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 8000, system: prompt, messages: newMsgs.map((m) => ({ role: m.role, content: m.content })) }),
+      });
+      if (!r.ok) { const err = await r.json().catch(() => ({})); throw new Error(err?.error?.message || "API error"); }
+      const d = await r.json();
+      const t = d.content?.map((b) => b.type === "text" ? b.text : "").filter(Boolean).join("\n");
+      setMessages((p) => [...p, { role: "assistant", content: t || "Let's keep building..." }]);
+    } catch (err) {
+      console.error("Webinar API error:", err);
+      const errorMsg = ANTHROPIC_API_KEY === "PASTE_YOUR_API_KEY_HERE"
+        ? "API key hasn't been set up yet. Please add your Anthropic API key."
+        : "Something went wrong — could you try sending that again?";
+      setMessages((p) => [...p, { role: "assistant", content: errorMsg }]);
+    } finally { setLoading(false); }
+  };
+
+  const handleWebinarSubmit = (e) => { e.preventDefault(); if (!input.trim() || loading) return; sendWebinarMessage(input.trim()); };
+
+  // Webinar phase and completion detection
+  useEffect(() => {
+    if (view !== "webinar-chat") return;
+    const uc = messages.filter((m) => m.role === "user" && !m.hidden).length;
+    if (uc <= 1) setWPhase(0);
+    else if (uc <= 2) setWPhase(1);
+    else if (uc <= 3) setWPhase(2);
+    else if (uc <= 4) setWPhase(3);
+    else setWPhase(4);
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (last) {
+      const l = last.content.toLowerCase();
+      if ((l.includes("webinar framework is complete") || l.includes("sales page creator") || l.includes("key phrases & messaging") || l.includes("key phrases and messaging") || (l.includes("deliverable 3") && l.includes("phrases"))) && uc >= 4) {
+        setWebinarComplete(true); setWPhase(2);
+      }
+    }
+  }, [messages, view]);
+
+  const fmt = (text) => {
+    if (!text) return "";
+    return text
+      .replace(/^(#{1,3})\s+(.+)$/gm, (_, h, c) => `<div style="font-family:'Noto Serif',Georgia,serif;font-size:${h.length === 1 ? 20 : h.length === 2 ? 17 : 15}px;font-weight:600;color:#1a2e26;margin:16px 0 6px;letter-spacing:-0.01em">${c}</div>`)
+      .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#1a2e26">$1</strong>')
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(/^[•●]\s+(.+)$/gm, '<div style="padding-left:16px;position:relative;margin:4px 0"><span style="position:absolute;left:0;color:#5a9a80;font-size:7px;top:7px">◆</span>$1</div>')
+      .replace(/^[-–→]\s+(.+)$/gm, '<div style="padding-left:16px;position:relative;margin:4px 0"><span style="position:absolute;left:0;color:#5a9a80;font-size:7px;top:7px">◆</span>$1</div>')
+      .replace(/---/g, '<div style="border-top:1px solid rgba(60,100,80,0.12);margin:16px 0"></div>')
+      .replace(/\n\n/g, '<div style="height:12px"></div>')
+      .replace(/\n/g, "<br/>");
+  };
+
+  const cp = PHASES[phase] || PHASES[0];
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // HUB PAGE
+  // ════════════════════════════════════════════════════════════════════════════
+  if (view === "hub") {
+    return (
+      <div style={{ minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        <style>{STYLES}</style>
+
+        {/* Water background */}
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 0,
+          backgroundImage: `url(${WATER_H})`, backgroundSize: "cover", backgroundPosition: "center",
+          animation: "breathe 12s ease-in-out infinite",
+        }} />
+        {/* Dark overlay */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 1, background: "linear-gradient(180deg, rgba(45,72,62,0.82) 0%, rgba(35,58,50,0.88) 50%, rgba(28,48,42,0.92) 100%)" }} />
+
+        {/* Content */}
+        <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "48px 24px" }}>
+
+          {/* Logo */}
+          <div style={{ animation: "fadeUp 0.6s ease-out", marginBottom: 48 }}>
+            <img src={LOGO} alt="The Cashflow Funnel AI Tool" style={{ height: 200, filter: "brightness(1.15)", opacity: 0.95 }} />
+          </div>
+
+          {/* Divider */}
+          <div style={{ width: 60, height: 1, background: "rgba(180,210,195,0.2)", marginBottom: 20, animation: "fadeIn 1s ease-out" }} />
+
+          {/* Subtitle */}
+          <p style={{ fontSize: 14, color: "rgba(180,210,195,0.6)", textAlign: "center", maxWidth: 420, lineHeight: 1.7, marginBottom: 48, animation: "fadeUp 0.7s ease-out 0.1s both" }}>
+            Your AI-powered system for building high-converting funnels using your own voice and messaging.
+          </p>
+
+          {/* Module cards */}
+          {(() => {
+            const MODULES = MODULES_BASE.map(mod => ({
+              ...mod,
+              active: mod.id === "dem" ? true : mod.id === "webinar" ? true : false,
+              complete: mod.id === "dem" ? demComplete : mod.id === "webinar" ? webinarComplete : false,
+            }));
+            return (
+          <div style={{ display: "flex", gap: 16, maxWidth: 640, width: "100%", flexWrap: "wrap", justifyContent: "center" }}>
+            {MODULES.map((mod, i) => (
+              <button
+                key={mod.id}
+                onClick={() => {
+                  if (mod.id === "dem") setView("dem-welcome");
+                  if (mod.id === "webinar") setView("webinar-welcome");
+                }}
+                disabled={!mod.active}
+                style={{
+                  flex: "1 1 180px", maxWidth: 200, minHeight: 180,
+                  background: mod.active
+                    ? "rgba(255,255,255,0.06)"
+                    : "rgba(255,255,255,0.02)",
+                  border: mod.complete
+                    ? "1.5px solid rgba(150,200,175,0.35)"
+                    : mod.active
+                    ? "1.5px solid rgba(180,210,195,0.2)"
+                    : "1.5px solid rgba(180,210,195,0.08)",
+                  borderRadius: 16, padding: "24px 20px",
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                  textAlign: "center", cursor: mod.active ? "pointer" : "default",
+                  transition: "all 0.35s ease",
+                  animation: `fadeUp 0.6s ease-out ${0.15 + i * 0.1}s both`,
+                  backdropFilter: "blur(12px)",
+                  opacity: mod.active ? 1 : 0.45,
+                  position: "relative",
+                  overflow: "hidden",
+                }}
+                onMouseEnter={(e) => {
+                  if (!mod.active) return;
+                  e.currentTarget.style.background = "rgba(255,255,255,0.1)";
+                  e.currentTarget.style.borderColor = "rgba(180,210,195,0.35)";
+                  e.currentTarget.style.transform = "translateY(-3px)";
+                  e.currentTarget.style.boxShadow = "0 12px 40px rgba(0,0,0,0.2)";
+                }}
+                onMouseLeave={(e) => {
+                  if (!mod.active) return;
+                  e.currentTarget.style.background = "rgba(255,255,255,0.06)";
+                  e.currentTarget.style.borderColor = mod.complete ? "rgba(150,200,175,0.35)" : "rgba(180,210,195,0.2)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
+                {/* Complete check */}
+                {mod.complete && (
+                  <div style={{
+                    position: "absolute", top: 12, right: 12,
+                    width: 20, height: 20, borderRadius: "50%",
+                    background: "rgba(120,180,155,0.2)", border: "1px solid rgba(150,200,175,0.3)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "rgba(150,200,175,0.8)", fontSize: 10,
+                  }}>✓</div>
+                )}
+                {/* Step label in script */}
+                <span style={{ fontFamily: "'Sloop', cursive", fontSize: 26, color: mod.complete ? "rgba(150,200,175,0.7)" : "rgba(200,225,212,0.7)", lineHeight: 1, marginBottom: 8 }}>
+                  {mod.step}
+                </span>
+                {/* Title */}
+                <span style={{
+                  fontFamily: "'Noto Serif', Georgia, serif", fontSize: 14,
+                  color: mod.active ? "rgba(230,245,238,0.95)" : "rgba(200,220,210,0.4)",
+                  letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 400,
+                  lineHeight: 1.5, whiteSpace: "pre-line",
+                }}>{mod.title}</span>
+                {/* Coming soon badge */}
+                {!mod.active && (
+                  <span style={{
+                    marginTop: 12, fontSize: 9, letterSpacing: "0.15em", textTransform: "uppercase",
+                    color: "rgba(180,210,195,0.35)", fontWeight: 600,
+                  }}>Coming Soon</span>
+                )}
+                {/* Active indicator */}
+                {mod.active && !mod.complete && (
+                  <div style={{
+                    marginTop: 14, width: 28, height: 28, borderRadius: "50%",
+                    border: "1.5px solid rgba(180,210,195,0.25)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "rgba(180,210,195,0.6)", fontSize: 12,
+                  }}>→</div>
+                )}
+                {mod.complete && (
+                  <span style={{ marginTop: 12, fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(150,200,175,0.5)", fontWeight: 600 }}>Complete</span>
+                )}
+              </button>
+            ))}
+          </div>
+            );
+          })()}
+
+          {/* Footer */}
+          <div style={{ marginTop: 48, animation: "fadeIn 1s ease-out 0.5s both" }}>
+            <div style={{ width: 32, height: 1, background: "rgba(180,210,195,0.12)", margin: "0 auto 12px" }} />
+            <p style={{ fontSize: 11, color: "rgba(180,210,195,0.3)", textAlign: "center", letterSpacing: "0.06em" }}>
+              Powered by The Cashflow Funnel
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // DEM WELCOME
+  // ════════════════════════════════════════════════════════════════════════════
+  if (view === "dem-welcome") {
+    return (
+      <div style={{ minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        <style>{STYLES}</style>
+
+        {/* Water bg */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 0, backgroundImage: `url(${WATER_V})`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.15, animation: "breathe 10s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", inset: 0, zIndex: 1, background: "linear-gradient(180deg, rgba(42,68,58,0.92) 0%, rgba(32,55,47,0.96) 100%)" }} />
+
+        <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "48px 24px", animation: "fadeUp 0.5s ease-out" }}>
+
+          {/* Back */}
+          <button onClick={() => setView("hub")} style={{
+            position: "absolute", top: 20, left: 20, background: "none", border: "none",
+            color: "rgba(180,210,195,0.4)", fontSize: 13, cursor: "pointer", fontFamily: "system-ui",
+            display: "flex", alignItems: "center", gap: 6,
+          }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(180,210,195,0.7)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(180,210,195,0.4)")}
+          >← Back</button>
+
+          {/* Logo small */}
+          <img src={LOGO} alt="" style={{ height: 104, filter: "brightness(1.1)", opacity: 0.8, marginBottom: 8 }} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 32 }}>
+            <div style={{ width: 24, height: 1, background: "rgba(180,210,195,0.2)" }} />
+            <span style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(180,210,195,0.5)", fontWeight: 600 }}>Step One</span>
+            <div style={{ width: 24, height: 1, background: "rgba(180,210,195,0.2)" }} />
+          </div>
+
+          <h1 style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 28, fontWeight: 400, color: "rgba(230,245,238,0.95)", textAlign: "center", letterSpacing: "0.06em", marginBottom: 8 }}>DEM Discovery</h1>
+          <p style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 15, color: "rgba(180,210,195,0.55)", textAlign: "center", fontStyle: "italic", marginBottom: 32 }}>Dream Enagic Member</p>
+
+          {/* Main copy */}
+          <div style={{ maxWidth: 440, textAlign: "center", marginBottom: 40 }}>
+            <p style={{ fontSize: 15, color: "rgba(200,225,215,0.8)", lineHeight: 1.75, marginBottom: 16, fontFamily: "'Noto Serif', Georgia, serif" }}>
+              Every high-converting funnel starts with one thing: <em style={{ color: "rgba(230,245,238,0.95)" }}>knowing exactly who you're speaking to.</em>
+            </p>
+            <p style={{ fontSize: 14, color: "rgba(180,210,195,0.55)", lineHeight: 1.7, marginBottom: 16 }}>
+              Your Dream Enagic Member is the specific person your marketing is built for. When you're clear on them — their frustrations, desires, beliefs, and the transformation they're chasing — your messaging starts feeling like a conversation they've been waiting for.
+            </p>
+            <p style={{ fontSize: 13, color: "rgba(180,210,195,0.4)", lineHeight: 1.7 }}>
+              At the end, you'll receive a DEM Profile Sheet to save — the strategic document that feeds into your webinar framework and sales page.
+            </p>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 320, width: "100%" }}>
+            <button onClick={startDiscovery} style={{
+              padding: "16px 24px", borderRadius: 12, border: "none",
+              background: "linear-gradient(135deg, rgba(120,180,155,0.3) 0%, rgba(90,150,125,0.35) 100%)",
+              backdropFilter: "blur(10px)",
+              color: "rgba(230,248,240,0.95)", fontSize: 15, fontWeight: 600,
+              cursor: "pointer", transition: "all 0.3s",
+              boxShadow: "0 4px 24px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08)",
+              letterSpacing: "0.02em",
+            }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 4px 24px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08)"; }}
+            >I'm ready to discover my DEM →</button>
+          </div>
+
+          <p style={{ fontSize: 11, color: "rgba(180,210,195,0.3)", marginTop: 24 }}>
+            ~15 minutes · Conversational · Uses your own voice
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // WEBINAR WELCOME (Type Selection)
+  // ════════════════════════════════════════════════════════════════════════════
+  if (view === "webinar-welcome") {
+    return (
+      <div style={{ minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        <style>{STYLES}</style>
+        <div style={{ position: "absolute", inset: 0, zIndex: 0, backgroundImage: `url(${WATER_V})`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.15, animation: "breathe 10s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", inset: 0, zIndex: 1, background: "linear-gradient(180deg, rgba(42,68,58,0.92) 0%, rgba(32,55,47,0.96) 100%)" }} />
+
+        <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "48px 24px", animation: "fadeUp 0.5s ease-out" }}>
+          <button onClick={() => setView("hub")} style={{ position: "absolute", top: 20, left: 20, background: "none", border: "none", color: "rgba(180,210,195,0.4)", fontSize: 13, cursor: "pointer", fontFamily: "system-ui" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(180,210,195,0.7)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(180,210,195,0.4)")}
+          >← Back</button>
+
+          <img src={LOGO} alt="" style={{ height: 104, filter: "brightness(1.1)", opacity: 0.8, marginBottom: 8 }} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 28 }}>
+            <div style={{ width: 24, height: 1, background: "rgba(180,210,195,0.2)" }} />
+            <span style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(180,210,195,0.5)", fontWeight: 600 }}>Step Two</span>
+            <div style={{ width: 24, height: 1, background: "rgba(180,210,195,0.2)" }} />
+          </div>
+
+          <h1 style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 28, fontWeight: 400, color: "rgba(230,245,238,0.95)", textAlign: "center", letterSpacing: "0.06em", marginBottom: 8 }}>Webinar Framework</h1>
+          <p style={{ fontFamily: "'Poppins', sans-serif", fontSize: 14, color: "rgba(180,210,195,0.55)", textAlign: "center", marginBottom: 32, maxWidth: 400 }}>
+            Choose the webinar style that fits your audience and how you want to present the opportunity.
+          </p>
+
+          {/* Type selection cards */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 440, width: "100%" }}>
+            {Object.entries(WEBINAR_TYPES).map(([key, val]) => (
+              <button key={key} onClick={() => startWebinar(key)} style={{
+                padding: "20px 24px", borderRadius: 14, textAlign: "left",
+                border: "1.5px solid rgba(180,210,195,0.12)", background: "rgba(255,255,255,0.04)",
+                backdropFilter: "blur(10px)", cursor: "pointer", transition: "all 0.25s",
+              }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(180,210,195,0.3)"; e.currentTarget.style.background = "rgba(255,255,255,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(180,210,195,0.12)"; e.currentTarget.style.background = "rgba(255,255,255,0.04)"; e.currentTarget.style.transform = "translateY(0)"; }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontFamily: "'Sloop', cursive", fontSize: 20, color: "rgba(180,210,195,0.6)" }}>Type {key}</span>
+                  <span style={{ fontSize: 11, color: "rgba(180,210,195,0.4)" }}>→</span>
+                </div>
+                <div style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 16, color: "rgba(230,245,238,0.9)", marginBottom: 4 }}>{val.name}</div>
+                <div style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, color: "rgba(180,210,195,0.5)", lineHeight: 1.5 }}>{val.desc}</div>
+              </button>
+            ))}
+          </div>
+
+          <p style={{ fontSize: 11, color: "rgba(180,210,195,0.25)", marginTop: 24, fontFamily: "'Poppins', sans-serif" }}>
+            You'll need your DEM Profile Sheet from Step One
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // WEBINAR CHAT
+  // ════════════════════════════════════════════════════════════════════════════
+  if (view === "webinar-chat") {
+    const wcPhase = WEBINAR_PHASES[wPhase] || WEBINAR_PHASES[0];
+    return (
+      <div style={{
+        minHeight: "100vh", fontFamily: "'Poppins', system-ui, -apple-system, sans-serif",
+        display: "flex", flexDirection: "column", alignItems: "center",
+        background: "#e8eeeb", position: "relative",
+      }}>
+        <style>{STYLES}</style>
+        <div style={{ position: "fixed", inset: 0, zIndex: 0, backgroundImage: `url(${WATER_V})`, backgroundSize: "cover", backgroundPosition: "center top", opacity: 0.04 }} />
+
+        {/* Top bar */}
+        <div style={{ width: "100%", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", zIndex: 2 }}>
+          <button onClick={() => setView("hub")} style={{ position: "absolute", left: 20, background: "none", border: "none", color: "rgba(60,100,80,0.35)", fontSize: 14, cursor: "pointer", fontFamily: "'Poppins', sans-serif" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(60,100,80,0.6)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(60,100,80,0.35)")}
+          >← Back</button>
+          <img src={LOGO} alt="" style={{ height: 56, opacity: 0.7 }} />
+        </div>
+
+        {/* Chat container */}
+        <div style={{
+          width: "100%", maxWidth: 600, flex: 1, display: "flex", flexDirection: "column",
+          background: "#f4f7f5", borderRadius: "20px 20px 0 0", border: "1px solid rgba(60,100,80,0.06)", borderBottom: "none",
+          boxShadow: "0 -4px 30px rgba(0,0,0,0.04)", overflow: "hidden", position: "relative", zIndex: 1, marginTop: 4,
+        }}>
+          {/* Header */}
+          <div style={{ padding: "20px 24px 16px", textAlign: "center", borderBottom: "1px solid rgba(60,100,80,0.06)", background: "rgba(255,255,255,0.6)" }}>
+            <p style={{ fontFamily: "'Sloop', cursive", fontSize: 22, color: "#5a9a80", lineHeight: 1, marginBottom: 2 }}>Step Two</p>
+            <h2 style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 18, fontWeight: 400, color: "#2a3d34", letterSpacing: "0.06em" }}>
+              Webinar Framework
+            </h2>
+            <p style={{ fontSize: 11, color: "rgba(60,100,80,0.4)", marginTop: 4, fontFamily: "'Poppins', sans-serif" }}>
+              {WEBINAR_TYPES[webinarType]?.name}
+            </p>
+
+            {!webinarComplete && messages.filter((m) => !m.hidden && m.role === "user").length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
+                  <span style={{ fontSize: 9, fontWeight: 600, color: "rgba(60,100,80,0.5)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{wcPhase.icon} {wcPhase.label}</span>
+                  <span style={{ fontSize: 9, color: "rgba(60,100,80,0.3)", fontWeight: 500 }}>{Math.round(((wPhase + 1) / 5) * 100)}%</span>
+                </div>
+                <div style={{ height: 2, borderRadius: 100, background: "rgba(60,100,80,0.06)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", borderRadius: 100, background: "linear-gradient(90deg, #7aaa94, #5a9a80)", width: `${((wPhase + 1) / 5) * 100}%`, transition: "width 0.6s cubic-bezier(0.4, 0, 0.2, 1)" }} />
+                </div>
+              </div>
+            )}
+
+            {webinarComplete && (
+              <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <span style={{ fontSize: 12, color: "#5a9a80" }}>✦</span>
+                <span style={{ fontSize: 11, fontWeight: 600, color: "#3a7a60" }}>Webinar Framework Complete</span>
+              </div>
+            )}
+          </div>
+
+          {/* Messages */}
+          <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
+            {messages.filter((m) => !m.hidden).map((msg, i) => (
+              <div key={i} style={{ marginBottom: 16, display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start", animation: "fadeUp 0.25s ease-out" }}>
+                {msg.role === "assistant" && (
+                  <div style={{ width: 30, height: 30, borderRadius: 9, marginRight: 10, marginTop: 2, flexShrink: 0, background: "linear-gradient(135deg, #5a9a80, #4a8a70)", display: "flex", alignItems: "center", justifyContent: "center", color: "#eaf5f0", fontSize: 11, fontWeight: 700, fontFamily: "'Sloop', cursive" }}>Cf</div>
+                )}
+                <div style={{
+                  maxWidth: msg.role === "assistant" && webinarComplete ? "92%" : "82%",
+                  padding: msg.role === "user" ? "12px 16px" : "14px 18px",
+                  borderRadius: msg.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                  background: msg.role === "user" ? "linear-gradient(135deg, #5a9a80, #4a8a70)" : "white",
+                  color: msg.role === "user" ? "#f0f8f4" : "#2a3d34",
+                  fontSize: 14.5, lineHeight: 1.7,
+                  boxShadow: msg.role === "user" ? "0 2px 12px rgba(74,138,112,0.15)" : "0 1px 5px rgba(0,0,0,0.04)",
+                  border: msg.role === "user" ? "none" : "1px solid rgba(60,100,80,0.05)",
+                  fontFamily: "'Poppins', sans-serif",
+                }} dangerouslySetInnerHTML={{ __html: fmt(msg.content) }} />
+              </div>
+            ))}
+            {loading && (
+              <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: 16 }}>
+                <div style={{ width: 30, height: 30, borderRadius: 9, marginRight: 10, flexShrink: 0, background: "linear-gradient(135deg, #5a9a80, #4a8a70)", display: "flex", alignItems: "center", justifyContent: "center", color: "#eaf5f0", fontSize: 11, fontWeight: 700, fontFamily: "'Sloop', cursive" }}>Cf</div>
+                <div style={{ padding: "14px 22px", borderRadius: "16px 16px 16px 4px", background: "white", border: "1px solid rgba(60,100,80,0.05)", display: "flex", gap: 6, alignItems: "center", boxShadow: "0 1px 5px rgba(0,0,0,0.04)" }}>
+                  {[0, 1, 2].map((d) => (<div key={d} style={{ width: 5, height: 5, borderRadius: "50%", background: "#7aaa94", animation: `pulse 1.2s ease-in-out ${d * 0.2}s infinite` }} />))}
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input or Save */}
+          {webinarComplete ? (
+            <div style={{ padding: "20px 24px 24px", borderTop: "1px solid rgba(60,100,80,0.06)", background: "rgba(255,255,255,0.85)", textAlign: "center" }}>
+              <p style={{ fontSize: 13, color: "#3a5a4a", marginBottom: 14, fontFamily: "'Poppins', sans-serif", lineHeight: 1.6 }}>
+                Save your Webinar Framework before continuing to the next step.
+              </p>
+              <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+                <button onClick={() => {
+                  const frameworkMsg = [...messages].reverse().find(m => m.role === "assistant" && (m.content.toLowerCase().includes("slide-by-slide") || m.content.toLowerCase().includes("webinar blueprint") || m.content.toLowerCase().includes("deliverable")));
+                  if (frameworkMsg) { navigator.clipboard.writeText(frameworkMsg.content); setWebinarCopied(true); }
+                }} style={{
+                  padding: "12px 24px", borderRadius: 10, border: "1px solid rgba(60,100,80,0.15)",
+                  background: webinarCopied ? "rgba(90,154,128,0.08)" : "white", color: webinarCopied ? "#3a7a60" : "#3a6a55",
+                  fontSize: 13, cursor: "pointer", fontWeight: 600, transition: "all 0.2s", fontFamily: "'Poppins', sans-serif",
+                }}>{webinarCopied ? "✓ Copied to clipboard" : "Copy Webinar Framework"}</button>
+                <button onClick={() => {
+                  if (!webinarCopied) return;
+                  setWebinarComplete(false); setView("hub"); setMessages([]); setWPhase(0); setWebinarCopied(false);
+                }} style={{
+                  padding: "12px 24px", borderRadius: 10, border: "none",
+                  background: webinarCopied ? "linear-gradient(135deg, #5a9a80, #4a8a70)" : "rgba(60,100,80,0.08)",
+                  color: webinarCopied ? "white" : "rgba(60,100,80,0.3)",
+                  fontSize: 13, cursor: webinarCopied ? "pointer" : "default", fontWeight: 600, transition: "all 0.2s", fontFamily: "'Poppins', sans-serif",
+                }}>Next Step →</button>
+              </div>
+              {!webinarCopied && <p style={{ fontSize: 10, color: "rgba(60,100,80,0.3)", marginTop: 10, fontFamily: "'Poppins', sans-serif" }}>Copy your framework first to unlock the next step</p>}
+            </div>
+          ) : (
+            <div style={{ padding: "12px 24px 20px", borderTop: "1px solid rgba(60,100,80,0.06)", background: "rgba(255,255,255,0.7)", backdropFilter: "blur(20px)" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "flex-end", background: "white", borderRadius: 14, border: "1.5px solid rgba(60,100,80,0.1)", padding: "5px 5px 5px 16px", transition: "border-color 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,0.03)" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(60,100,80,0.22)")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(60,100,80,0.1)")}
+              >
+                <textarea ref={textareaRef} value={input} onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleWebinarSubmit(e); } }}
+                  placeholder="Paste your DEM Profile Sheet here..." rows={1}
+                  style={{ flex: 1, border: "none", outline: "none", resize: "none", fontSize: 14.5, color: "#2a3d34", background: "transparent", fontFamily: "'Poppins', sans-serif", lineHeight: 1.55, padding: "8px 0" }}
+                />
+                <button onClick={handleWebinarSubmit} disabled={!input.trim() || loading} style={{
+                  width: 38, height: 38, borderRadius: 10, border: "none",
+                  background: input.trim() && !loading ? "linear-gradient(135deg, #5a9a80, #4a8a70)" : "rgba(60,100,80,0.05)",
+                  color: input.trim() && !loading ? "#eaf5f0" : "rgba(60,100,80,0.2)",
+                  fontSize: 16, cursor: input.trim() && !loading ? "pointer" : "default",
+                  display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s", flexShrink: 0,
+                }}>↑</button>
+              </div>
+              <p style={{ textAlign: "center", fontSize: 10, color: "rgba(60,100,80,0.3)", marginTop: 8, fontFamily: "'Poppins', sans-serif" }}>{wcPhase.icon} {wcPhase.label}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // DEM CHAT
+  // ════════════════════════════════════════════════════════════════════════════
+  return (
+    <div style={{
+      minHeight: "100vh", fontFamily: "'Poppins', system-ui, -apple-system, sans-serif",
+      display: "flex", flexDirection: "column", alignItems: "center",
+      background: "#e8eeeb", position: "relative",
+    }}>
+      <style>{STYLES}</style>
+
+      {/* Subtle water texture on full bg */}
+      <div style={{
+        position: "fixed", inset: 0, zIndex: 0,
+        backgroundImage: `url(${WATER_V})`, backgroundSize: "cover", backgroundPosition: "center top",
+        opacity: 0.04,
+      }} />
+
+      {/* Top branded bar */}
+      <div style={{
+        width: "100%", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "center",
+        position: "relative", zIndex: 2,
+      }}>
+        <button onClick={() => setView("hub")} style={{
+          position: "absolute", left: 20, background: "none", border: "none",
+          color: "rgba(60,100,80,0.35)", fontSize: 14, cursor: "pointer",
+          fontFamily: "'Poppins', sans-serif",
+        }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(60,100,80,0.6)")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(60,100,80,0.35)")}
+        >← Back</button>
+        <img src={LOGO} alt="" style={{ height: 56, opacity: 0.7 }} />
+      </div>
+
+      {/* Chat container — centered, not full width */}
+      <div style={{
+        width: "100%", maxWidth: 600, flex: 1,
+        display: "flex", flexDirection: "column",
+        background: "#f4f7f5", borderRadius: "20px 20px 0 0",
+        border: "1px solid rgba(60,100,80,0.06)", borderBottom: "none",
+        boxShadow: "0 -4px 30px rgba(0,0,0,0.04)",
+        overflow: "hidden", position: "relative", zIndex: 1,
+        marginTop: 4,
+      }}>
+
+        {/* Chat header inside container */}
+        <div style={{
+          padding: "20px 24px 16px", textAlign: "center",
+          borderBottom: "1px solid rgba(60,100,80,0.06)",
+          background: "rgba(255,255,255,0.6)",
+        }}>
+          <p style={{ fontFamily: "'Sloop', cursive", fontSize: 22, color: "#5a9a80", lineHeight: 1, marginBottom: 2 }}>Step One</p>
+          <h2 style={{ fontFamily: "'Noto Serif', Georgia, serif", fontSize: 18, fontWeight: 400, color: "#2a3d34", letterSpacing: "0.06em" }}>
+            Dream Enagic Member Discovery
+          </h2>
+
+          {/* Progress inside header */}
+          {!discoveryComplete && messages.filter((m) => !m.hidden && m.role === "user").length > 0 && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
+                <span style={{ fontSize: 9, fontWeight: 600, color: "rgba(60,100,80,0.5)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                  {cp.icon} {cp.label}
+                </span>
+                <span style={{ fontSize: 9, color: "rgba(60,100,80,0.3)", fontWeight: 500 }}>
+                  {Math.round(((phase + 1) / 6) * 100)}%
+                </span>
+              </div>
+              <div style={{ height: 2, borderRadius: 100, background: "rgba(60,100,80,0.06)", overflow: "hidden" }}>
+                <div style={{
+                  height: "100%", borderRadius: 100,
+                  background: "linear-gradient(90deg, #7aaa94, #5a9a80)",
+                  width: `${((phase + 1) / 6) * 100}%`,
+                  transition: "width 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
+                }} />
+              </div>
+            </div>
+          )}
+
+          {discoveryComplete && (
+            <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <span style={{ fontSize: 12, color: "#5a9a80" }}>✦</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#3a7a60" }}>DEM Profile Complete</span>
+            </div>
+          )}
+        </div>
+
+        {/* Messages */}
+        <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
+          {messages.filter((m) => !m.hidden).map((msg, i) => (
+            <div key={i} style={{
+              marginBottom: 16, display: "flex",
+              justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
+              animation: "fadeUp 0.25s ease-out",
+            }}>
+              {msg.role === "assistant" && (
+                <div style={{
+                  width: 30, height: 30, borderRadius: 9, marginRight: 10, marginTop: 2, flexShrink: 0,
+                  background: "linear-gradient(135deg, #5a9a80, #4a8a70)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  color: "#eaf5f0", fontSize: 11, fontWeight: 700,
+                  fontFamily: "'Sloop', cursive",
+                }}>Cf</div>
+              )}
+              <div style={{
+                maxWidth: msg.role === "assistant" && discoveryComplete ? "92%" : "82%",
+                padding: msg.role === "user" ? "12px 16px" : "14px 18px",
+                borderRadius: msg.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                background: msg.role === "user"
+                  ? "linear-gradient(135deg, #5a9a80, #4a8a70)"
+                  : "white",
+                color: msg.role === "user" ? "#f0f8f4" : "#2a3d34",
+                fontSize: 14.5, lineHeight: 1.7,
+                boxShadow: msg.role === "user"
+                  ? "0 2px 12px rgba(74,138,112,0.15)"
+                  : "0 1px 5px rgba(0,0,0,0.04)",
+                border: msg.role === "user" ? "none" : "1px solid rgba(60,100,80,0.05)",
+                fontFamily: "'Poppins', sans-serif",
+              }}
+                dangerouslySetInnerHTML={{ __html: fmt(msg.content) }}
+              />
+            </div>
+          ))}
+
+          {loading && (
+            <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: 16 }}>
+              <div style={{
+                width: 30, height: 30, borderRadius: 9, marginRight: 10, flexShrink: 0,
+                background: "linear-gradient(135deg, #5a9a80, #4a8a70)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "#eaf5f0", fontSize: 11, fontWeight: 700,
+                fontFamily: "'Sloop', cursive",
+              }}>Cf</div>
+              <div style={{
+                padding: "14px 22px", borderRadius: "16px 16px 16px 4px",
+                background: "white", border: "1px solid rgba(60,100,80,0.05)",
+                display: "flex", gap: 6, alignItems: "center",
+                boxShadow: "0 1px 5px rgba(0,0,0,0.04)",
+              }}>
+                {[0, 1, 2].map((d) => (
+                  <div key={d} style={{
+                    width: 5, height: 5, borderRadius: "50%",
+                    background: "#7aaa94",
+                    animation: `pulse 1.2s ease-in-out ${d * 0.2}s infinite`,
+                  }} />
+                ))}
+              </div>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input or Save Actions */}
+        {discoveryComplete ? (
+          <div style={{
+            padding: "20px 24px 24px",
+            borderTop: "1px solid rgba(60,100,80,0.06)",
+            background: "rgba(255,255,255,0.85)", backdropFilter: "blur(20px)",
+            textAlign: "center",
+          }}>
+            <p style={{ fontSize: 13, color: "#3a5a4a", marginBottom: 14, fontFamily: "'Poppins', sans-serif", lineHeight: 1.6 }}>
+              Save your DEM Profile Sheet before continuing — you'll need it for the next steps.
+            </p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+              <button onClick={() => {
+                const profileMsg = [...messages].reverse().find(m => m.role === "assistant" && m.content.toLowerCase().includes("dream enagic member profile sheet"));
+                if (profileMsg) {
+                  navigator.clipboard.writeText(profileMsg.content);
+                  setCopied(true);
+                }
+              }} style={{
+                padding: "12px 24px", borderRadius: 10, border: "1px solid rgba(60,100,80,0.15)",
+                background: copied ? "rgba(90,154,128,0.08)" : "white", color: copied ? "#3a7a60" : "#3a6a55",
+                fontSize: 13, cursor: "pointer", fontWeight: 600, letterSpacing: "0.03em",
+                transition: "all 0.2s", fontFamily: "'Poppins', sans-serif",
+              }}
+                onMouseEnter={(e) => { if (!copied) e.currentTarget.style.background = "rgba(90,154,128,0.06)"; }}
+                onMouseLeave={(e) => { if (!copied) e.currentTarget.style.background = "white"; }}
+              >{copied ? "✓ Copied to clipboard" : "Copy DEM Profile"}</button>
+              <button onClick={() => {
+                if (!copied) return;
+                setDemComplete(true); setView("hub"); setMessages([]); setDiscoveryComplete(false); setPhase(0); setCopied(false);
+              }} style={{
+                padding: "12px 24px", borderRadius: 10, border: "none",
+                background: copied
+                  ? "linear-gradient(135deg, #5a9a80, #4a8a70)"
+                  : "rgba(60,100,80,0.08)",
+                color: copied ? "white" : "rgba(60,100,80,0.3)",
+                fontSize: 13, cursor: copied ? "pointer" : "default", fontWeight: 600,
+                letterSpacing: "0.03em", transition: "all 0.2s", fontFamily: "'Poppins', sans-serif",
+              }}
+                onMouseEnter={(e) => { if (copied) e.currentTarget.style.opacity = "0.85"; }}
+                onMouseLeave={(e) => { if (copied) e.currentTarget.style.opacity = "1"; }}
+              >Next Step →</button>
+            </div>
+            {!copied && (
+              <p style={{ fontSize: 10, color: "rgba(60,100,80,0.3)", marginTop: 10, fontFamily: "'Poppins', sans-serif" }}>
+                Copy your profile first to unlock the next step
+              </p>
+            )}
+          </div>
+        ) : (
+        <div style={{
+          padding: "12px 24px 20px",
+          borderTop: "1px solid rgba(60,100,80,0.06)",
+          background: "rgba(255,255,255,0.7)", backdropFilter: "blur(20px)",
+        }}>
+          <div style={{
+            display: "flex", gap: 8, alignItems: "flex-end",
+            background: "white", borderRadius: 14,
+            border: "1.5px solid rgba(60,100,80,0.1)",
+            padding: "5px 5px 5px 16px", transition: "border-color 0.2s",
+            boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
+          }}
+            onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(60,100,80,0.22)")}
+            onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(60,100,80,0.1)")}
+          >
+            <textarea
+              ref={textareaRef} value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(e); } }}
+              placeholder={discoveryComplete ? "Discovery complete — save your profile above" : "Use your own words, your own voice..."}
+              rows={1}
+              style={{
+                flex: 1, border: "none", outline: "none", resize: "none",
+                fontSize: 14.5, color: "#2a3d34", background: "transparent",
+                fontFamily: "'Poppins', sans-serif", lineHeight: 1.55, padding: "8px 0",
+              }}
+            />
+            <button onClick={handleSubmit} disabled={!input.trim() || loading} style={{
+              width: 38, height: 38, borderRadius: 10, border: "none",
+              background: input.trim() && !loading
+                ? "linear-gradient(135deg, #5a9a80, #4a8a70)"
+                : "rgba(60,100,80,0.05)",
+              color: input.trim() && !loading ? "#eaf5f0" : "rgba(60,100,80,0.2)",
+              fontSize: 16, cursor: input.trim() && !loading ? "pointer" : "default",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              transition: "all 0.2s", flexShrink: 0,
+            }}>↑</button>
+          </div>
+          <p style={{ textAlign: "center", fontSize: 10, color: "rgba(60,100,80,0.3)", marginTop: 8, letterSpacing: "0.04em", fontFamily: "'Poppins', sans-serif" }}>
+            {`${cp.icon} ${cp.label}`}
+          </p>
+        </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(CashflowFunnelAI));
+</script>
+</body>
+</html>
